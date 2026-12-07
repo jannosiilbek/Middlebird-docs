@@ -1,38 +1,33 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Set up Middlebird on your Mac and connect a private inbox to ChatGPT or another MCP client."><title>Middlebird · Getting started</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Set up Middlebird on your Mac and connect a private inbox to ChatGPT or another MCP client."><title>Install Middlebird on macOS</title>
 <style>
 :root{color-scheme:light;--paper:#f9f8f2;--ink:#172e29;--accent:#245d4e;--line:#c8d3c7}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif}main,header,footer{max-width:62rem;margin:auto;padding:1.4rem clamp(1.2rem,4vw,3rem)}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-weight:680;gap:1rem}a{color:var(--accent);text-underline-offset:.18em}header a{font-size:.92em}h1,h2,h3{line-height:1.13;letter-spacing:-.035em;margin:0 0 .65rem}h1{font:normal clamp(3rem,7vw,5.3rem)/.98 Georgia,serif;letter-spacing:-.06em;max-width:12em}h2{font:normal 2.2rem/1.15 Georgia,serif}h3{font-size:1.15rem}p{max-width:66ch;margin:.5rem 0 1.15rem}section{padding:2rem 0;border-bottom:1px solid var(--line)}.hero{padding:3rem 0 2.25rem}.action{display:inline-block;color:white;background:var(--accent);padding:.55rem .95rem;text-decoration:none;border-radius:4px;font-weight:650}pre{padding:.85rem 1rem;background:#e8eee6;overflow:auto;line-height:1.55;border-radius:4px}code{font: .85em/1.5 "IBM Plex Mono",ui-monospace,monospace}footer{font-size:.9em}li{margin:.45rem 0}a:focus-visible,summary:focus-visible{outline:3px solid #b05f24;outline-offset:3px}
 </style></head>
-<body><header><span>Middlebird</span><a href="#manual">Manual setup</a></header><main>
-<section class="hero"><h1>Your inbox, through your own Mac.</h1><p>Middlebird connects communication accounts you choose to ChatGPT and other MCP clients. The setup assistant guides you through installing the Mac service, adding an account and testing your first connection.</p><a class="action" href="middlebird-setup.zip" download>Download the setup plugin</a></section>
-<section><h2>Start with your agent</h2><h3>In ChatGPT</h3><p>Download the ZIP. In a workspace with plugin upload enabled, open Plugins and use the upload option to select the ZIP. Install the plugin and choose Setup, or start a chat and ask “Set up Middlebird on my Mac.” For terminal steps, give your local agent access to the intended Mac or follow the commands yourself.</p>
-<h3>With an agent that supports skills</h3><p>From the project directory, install the skill with the skills CLI. Choose your agent when prompted.</p><div id="online" hidden><pre><code id="install"></code></pre></div><p>You can also install from a downloaded copy:</p>
-<pre><code>unzip ~/Downloads/middlebird-setup.zip -d ./middlebird-setup
-npx skills add ./middlebird-setup --skill middlebird-setup</code></pre>
-<p>In a new agent session, ask it to use <code>middlebird-setup</code>. The ZIP provides the guided setup. Installing the Mac service requires access to the Middlebird application source or a release.</p></section>
-<section id="manual"><h2>Set up the Mac service</h2><p>Use a Mac that will stay awake while you need access. For a fresh install, obtain <!--project-source-->a trusted Middlebird checkout<!--/project-source-->, install Xcode command line tools and the Go version in its <code>go.mod</code>, then run the following in the checkout.</p>
-<pre><code>make sign-setup
+<body>
+<header><strong>Middlebird</strong><a href="https://github.com/jannosiilbek/Middlebird">GitHub</a></header>
+<main>
+<section class="hero"><h1>Install Middlebird on macOS</h1>
+<p>Connect your existing messaging accounts to ChatGPT or a local MCP client. Middlebird stores the message index on your Mac.</p>
+<a class="action" href="middlebird-setup.zip" download>Download the setup plugin</a></section>
+<section><h2>Guided setup</h2>
+<p><strong>ChatGPT.</strong> In a workspace with plugin upload enabled, upload the ZIP under Plugins, install it, and choose Setup. Run the terminal steps on the Mac that will host Middlebird.</p>
+<p><strong>Codex and other skill-compatible agents.</strong> From your project directory, run:</p>
+<pre><code>npx skills add https://jannosiilbek.github.io/Middlebird-docs/middlebird-setup.zip --skill middlebird-setup</code></pre>
+<p>Start a new chat and ask it to set up Middlebird on your Mac.</p></section>
+<section id="manual"><h2>Manual setup</h2>
+<p>For a fresh installation, install <a href="https://go.dev/dl/">Go 1.27.3 or later</a> and the Xcode command line tools. Build from <a href="https://github.com/jannosiilbek/Middlebird">the Middlebird source</a>. Keep the checkout in place after installation.</p>
+<pre><code>git clone https://github.com/jannosiilbek/Middlebird.git
+cd Middlebird
+make sign-setup
 make install
-middlebird version
-middlebird index merge
+middlebird index merge</code></pre>
+<p>Save the signing keychain password. Choose one <a href="https://github.com/jannosiilbek/Middlebird/blob/main/docs/accounts.md">account to connect</a>. For WhatsApp, pair the Mac while the service is stopped, then create a read-only token:</p>
+<pre><code>middlebird whatsapp link
+middlebird token create --name my-agent --scopes whatsapp:read
 middlebird service install
 middlebird service status</code></pre>
-<p>The service runs under your macOS login. Keep its default loopback listener. On a Mac already running Gatey or Middlebird, inspect the existing service and back it up before changing its home or signing identity.</p>
-<h3>Connect one account</h3><p>Run <code>middlebird --help</code> and open the setup instructions for your chosen provider. Complete consent on the Mac. For iMessage, grant Full Disk Access to the signed service executable. Slack supports separate workspace sign-ins and selected conversations. Text replies are opt-in.</p>
-<h3>Enable local similarity search</h3><p>Install <a href="https://docs.ollama.com/macos">Ollama for macOS</a> and enable it at login. Check <code>middlebird index spaces</code> first. For the built-in spaces, pull the two embedding models and let the index populate.</p>
-<pre><code>ollama pull snowflake-arctic-embed2
-ollama pull bge-m3
-middlebird index spaces</code></pre></section>
-<section><h2>Connect from ChatGPT</h2><p>Use a private OpenAI Secure MCP Tunnel. Middlebird stays on localhost. The tunnel client opens the outbound connection, and ChatGPT can use the tools while the Mac and services are online.</p><ol>
-<li>Create or select a tunnel in your OpenAI Platform organization and associate your ChatGPT workspace. Your organization and workspace must allow tunnel use and custom MCP servers.</li>
-<li>Install <code>tunnel-client</code> on the Mac. Configure a named profile for <code>middlebird mcp</code> with a dedicated, read-scoped Middlebird token. Enter credentials locally. Run the profile’s doctor and confirm the background client is polling.</li>
-<li>In ChatGPT Plugins, select the plus button, add a custom MCP server, choose <strong>Tunnel</strong>, and select yours. In a fresh chat, ask Middlebird to list only your connected providers and their status.</li>
-</ol><p>For local MCP clients, use the installed Middlebird executable with the <code>mcp</code> argument and a token supplied by your local secret store. <a href="https://developers.openai.com/api/docs/guides/secure-mcp-tunnels">OpenAI tunnel setup and permissions</a>.</p></section>
-<section><h2>Check the result</h2><p>A healthy service, one connected account, and a successful account-list call from your agent verify the basic setup. To check similarity search, let a harmless item index and search for it using different wording. To test push, opt into one narrowly scoped incoming event separately.</p></section>
-</main><footer><a href="middlebird-setup.zip" download>Setup plugin ZIP</a></footer><script>
-const archive = new URL("middlebird-setup.zip", location.href);
-if (["http:", "https:"].includes(archive.protocol) && /^[a-zA-Z0-9./:_-]+$/.test(archive.href)) {
-  document.getElementById("install").textContent = "npx skills add " + archive.href + " --skill middlebird-setup";
-  document.getElementById("online").hidden = false;
-}
-</script></body></html>
+<p>Store the token when it is printed. The service starts at login.</p></section>
+<section><h2>Verify it from your agent</h2>
+<p>For ChatGPT, <a href="https://github.com/jannosiilbek/Middlebird/blob/main/skills/middlebird-setup/references/chatgpt.md">connect a private MCP tunnel</a>. Keep the Mac awake and the tunnel client running. For Codex or Claude on the Mac, use the <a href="https://github.com/jannosiilbek/Middlebird/blob/main/docs/clients.md">local client settings</a>.</p>
+<p>In a new chat, ask the agent to call <code>inbox_list_accounts</code> and report the provider and connection state. For local similarity search, follow the <a href="https://github.com/jannosiilbek/Middlebird/blob/main/docs/accounts.md#similarity-search">Ollama setup</a>.</p></section>
+</main></body></html>
